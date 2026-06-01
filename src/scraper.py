@@ -40,7 +40,7 @@ def _find_xlsx_url(html: str) -> str | None:
     return None
 
 
-def download_conflict_index(dest_dir: Path) -> tuple[Path, date]:
+def download_conflict_index(dest_dir: Path) -> Path:
     token = get_token()
     headers = {"Authorization": f"Bearer {token}"}
 
@@ -55,27 +55,12 @@ def download_conflict_index(dest_dir: Path) -> tuple[Path, date]:
             "The page may require cookie-based auth — check the URL structure."
         )
 
-    logger.info("Downloading Excel from %s", xlsx_url)
+    filename = xlsx_url.split("/")[-1]
+    logger.info("Downloading %s", filename)
     r = requests.get(xlsx_url, headers=headers)
     r.raise_for_status()
 
-    # Infer date from Content-Disposition filename or fall back to today
-    valid_date = _infer_date(xlsx_url, r.headers)
-    filename = f"{valid_date}_weekly-conflict-index.xlsx"
     dest_path = dest_dir / filename
     dest_path.write_bytes(r.content)
     logger.info("Saved to %s", dest_path)
-    return dest_path, valid_date
-
-
-def _infer_date(url: str, headers: dict) -> date:
-    # Try Content-Disposition header first
-    cd = headers.get("Content-Disposition", "")
-    m = re.search(r"(\d{4}-\d{2}-\d{2})", cd)
-    if m:
-        return date.fromisoformat(m.group(1))
-    # Try the URL itself
-    m = re.search(r"(\d{4}-\d{2}-\d{2})", url)
-    if m:
-        return date.fromisoformat(m.group(1))
-    return date.today()
+    return dest_path
