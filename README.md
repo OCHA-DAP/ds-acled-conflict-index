@@ -16,15 +16,17 @@ Runs every Monday at 09:00 UTC via GitHub Actions, or can be triggered manually.
 ACLED_USERNAME=you@email.com \
 ACLED_PASSWORD=yourpassword \
 DSCI_AZ_BLOB_DEV_SAS_WRITE=... \
-DSCI_AZ_ENDPOINT=... \
 uv run python pipelines/run_scrape.py
 ```
 
 ## Secrets
 
-| Secret | Description |
-|---|---|
-| `ACLED_USERNAME` | ACLED account email |
-| `ACLED_PASSWORD` | ACLED account password |
-| `DSCI_AZ_BLOB_DEV_SAS_WRITE` | Azure blob write SAS token |
-| `DSCI_AZ_ENDPOINT` | Azure blob endpoint URL |
+| Secret | Description | Source |
+|---|---|---|
+| `ACLED_USERNAME` | ACLED account email | **must be set on this repo** |
+| `ACLED_PASSWORD` | ACLED account password | **must be set on this repo** |
+| `DSCI_AZ_BLOB_DEV_SAS_WRITE` | Azure blob write SAS token | inherited from the `OCHA-DAP` org |
+
+`ACLED_USERNAME` / `ACLED_PASSWORD` are **not** org-level secrets — they have to be
+set per repo (`gh secret set ACLED_USERNAME -R OCHA-DAP/ds-acled-conflict-index`).
+The sibling `ds-acled-fetcher` repo sets its own copies of the same credentials.
